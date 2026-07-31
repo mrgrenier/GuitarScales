@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"log"
+	"os"
+	"strconv"
+	"strings"
 
 	"github.com/mrgrenier/GuitarScales/chord"
 	"github.com/mrgrenier/GuitarScales/diagram"
@@ -54,9 +58,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Show chords in the "ionian" scale
+	// Show chords in the scale the user picks
 
-	scaleName := "ionian"
+	scaleName := promptScaleName(scale_names, "ionian")
 	interval := scale.IntervalOffset()
 
 	s := scale.ScaleInterval(scaleName)
@@ -70,7 +74,7 @@ func main() {
 	for idx, j := range s {
 		mode_name := fmt.Sprintf("%d", idx+1)
 		for _, k := range s {
-			fmt.Printf("%s %d-%d %d %v\n", j, offset_lk[k], offset_lk[j], (offset_lk[k]-offset_lk[j]+12)%12, inverse_lk[(offset_lk[k]-offset_lk[j]+12)%12])
+			// fmt.Printf("%s %d-%d %d %v\n", j, offset_lk[k], offset_lk[j], (offset_lk[k]-offset_lk[j]+12)%12, inverse_lk[(offset_lk[k]-offset_lk[j]+12)%12])
 			modes[mode_name] = append(modes[mode_name], inverse_lk[(offset_lk[k]-offset_lk[j]+12)%12]...)
 		}
 	}
@@ -85,6 +89,55 @@ func main() {
 		}
 	}
 
+}
+
+// promptScaleName lists the available scales and asks the user to pick one,
+// either by number or by name. An empty answer selects defaultName.
+func promptScaleName(names []string, defaultName string) string {
+	const columns = 3
+	rows := (len(names) + columns - 1) / columns
+
+	fmt.Println("Available scales:")
+	for row := 0; row < rows; row++ {
+		for col := 0; col < columns; col++ {
+			if idx := col*rows + row; idx < len(names) {
+				fmt.Printf("  %3d) %-24s", idx+1, names[idx])
+			}
+		}
+		fmt.Println()
+	}
+
+	reader := bufio.NewReader(os.Stdin)
+	for {
+		fmt.Printf("Choose a scale [%s]: ", defaultName)
+		line, err := reader.ReadString('\n')
+		answer := strings.TrimSpace(line)
+		if answer == "" {
+			if err != nil {
+				fmt.Println()
+			}
+			return defaultName
+		}
+
+		if n, convErr := strconv.Atoi(answer); convErr == nil {
+			if n >= 1 && n <= len(names) {
+				return names[n-1]
+			}
+			fmt.Printf("Please enter a number between 1 and %d.\n", len(names))
+			continue
+		}
+
+		for _, name := range names {
+			if strings.EqualFold(name, answer) {
+				return name
+			}
+		}
+		fmt.Printf("Unknown scale %q — enter a number or one of the names listed above.\n", answer)
+
+		if err != nil {
+			return defaultName
+		}
+	}
 }
 
 func indexOfString(slice []string, target string) int {

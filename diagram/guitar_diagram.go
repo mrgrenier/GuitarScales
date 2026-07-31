@@ -200,6 +200,12 @@ func (fb *FretBoard) ColorScale(interval []string) {
 	blankNoteFontColor := color.RGBA{0x00, 0x00, 0x00, 0xff}
 	rootNoteColor := color.RGBA{0xff, 0x44, 0x44, 0xff}
 	rootNoteFontColor := color.RGBA{0xff, 0xff, 0xff, 0xff}
+	thirdNoteColor := color.RGBA{0x00, 0xff, 0x00, 0xff}
+	thirdNoteFontColor := color.RGBA{0x00, 0x00, 0x00, 0xff}
+	flatThirdNoteColor := color.RGBA{0xff, 0xa5, 0x00, 0xff}
+	flatThirdNoteFontColor := color.RGBA{0x00, 0x00, 0x00, 0xff}
+	fifthNoteColor := color.RGBA{0x00, 0x00, 0xff, 0xff}
+	fifthNoteFontColor := color.RGBA{0xff, 0xff, 0xff, 0xff}
 	scaleNoteColor := color.RGBA{0x00, 0x00, 0x00, 0xff}
 	scaleNoteFontColor := color.RGBA{0xff, 0xff, 0xff, 0xff}
 
@@ -216,6 +222,18 @@ func (fb *FretBoard) ColorScale(interval []string) {
 					noteColor = rootNoteColor
 					fontColor = rootNoteFontColor
 					note = "R"
+					break
+				} else if intervalmap[note] == true && note == "b3" {
+					noteColor = flatThirdNoteColor
+					fontColor = flatThirdNoteFontColor
+					break
+				} else if intervalmap[note] == true && note == "3" {
+					noteColor = thirdNoteColor
+					fontColor = thirdNoteFontColor
+					break
+				} else if intervalmap[note] == true && note == "5" {
+					noteColor = fifthNoteColor
+					fontColor = fifthNoteFontColor
 					break
 				} else if intervalmap[note] == true {
 					noteColor = scaleNoteColor

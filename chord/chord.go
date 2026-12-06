@@ -128,3 +128,6 @@ func (n *Chord) GetChordNames(root note.Note, intervals []string) ([]string, err
 
 	return matchingChords, nil
 }
+func (n *Chord) GetChordInterval(chordName string) []string {
+	return n.chords2intervals[chordName]
+}
